@@ -491,6 +491,76 @@
         계산기가 <b>DEG(도)</b> 모드면 \(\sin 60^{\circ},\ \cos 60^{\circ}\)로 계산돼서 약 218.57 같은 <b>틀린 값</b>이 나와요. \(2x=60\)은 60라디안이에요.<br>
         <b>검증</b>: 계산기의 정적분 키(\(\int\mathrm{d}x\))로 \(x\sin^{2}x\)를 0~30 구간에 직접 계산해서 같은 값이 나오는지 확인해 보세요.</p>`
     }
+    ,
+    {
+      title: String.raw`\(\mathrm{e}^{-x}\) 적분: 무한대 구간 손계산 + CASIO 정적분`,
+      sub: '먼저 0~∞를 손으로 계산하고, CASIO로 0~5의 값을 구해 비교해 보세요.',
+      body: String.raw`
+        <p><b>하나의 함수</b> \(\mathrm{e}^{-x}\)를 두 가지 방법으로 적분해 봅시다.</p>
+        <p><b>① 손으로 계산하기 — 무한대 구간</b></p>
+        <div class="math">\[ \int_{0}^{\infty} \mathrm{e}^{-x}\,\mathrm{d}x \]</div>
+        <p>상한이 무한대인 이상적분입니다. 부정적분을 구한 뒤 극한을 이용해 계산하세요.</p>
+        <p><b>② CASIO 공학계산기로 계산하기 — 유한 구간</b></p>
+        <div class="math">\[ \int_{0}^{5}\mathrm{e}^{-x}\,\mathrm{d}x \]</div>
+        <p>계산기의 정적분(\(\int\)) 기능으로 수치값을 구하고, ①의 결과와 얼마나 차이가 나는지 비교해 보세요.</p>
+        <p><span style="color:var(--muted);font-size:0.9rem">※ 계산기의 정적분 기능은 일반적으로 유한한 구간에서 사용합니다. 따라서 무한대 대신 0~5 구간을 계산합니다.</span></p>`,
+      hint: String.raw`<b>힌트</b><br>
+        · 부정적분은 \(\displaystyle\int \mathrm{e}^{-x}\,\mathrm{d}x=-\mathrm{e}^{-x}+C\) 입니다.<br>
+        · ①은 상한을 임시로 \(b\)라고 두고 \(b\to\infty\) 극한을 취하세요. \(\mathrm{e}^{-b}\)는 어떻게 될까요?<br>
+        · ② CASIO 정적분 템플릿에서 함수에 \(\mathrm{e}^{(-X)}\), 아래끝에 \(0\), 위끝에 \(5\)를 입력하세요.<br>
+        · \(\mathrm{e}^{(-X)}\)는 보통 <code>SHIFT</code> + <code>ln</code>으로 \(e^{(}\)를 입력한 뒤 \(-X\)를 넣습니다. 모델에 따라 템플릿 진입 키와 화면은 다를 수 있습니다.`,
+      answer: String.raw`<b>정답 및 풀이</b>
+        <p><b>① 손으로 계산: 0~무한대</b></p>
+        <ol>
+          <li>부정적분을 구합니다.
+            \[ \int \mathrm{e}^{-x}\,\mathrm{d}x=-\mathrm{e}^{-x}+C \]</li>
+          <li>무한대 대신 임시로 \(b\)를 사용합니다.
+            \[ \int_{0}^{b}\mathrm{e}^{-x}\,\mathrm{d}x
+            =\left[-\mathrm{e}^{-x}\right]_{0}^{b}
+            =1-\mathrm{e}^{-b} \]</li>
+          <li>\(b\to\infty\) 극한을 취합니다.
+            \[ \lim_{b\to\infty}(1-\mathrm{e}^{-b})=1-0=\boxed{1} \]</li>
+        </ol>
+        <p><b>② CASIO로 계산: 0~5</b></p>
+        \[
+          \int_{0}^{5}\mathrm{e}^{-x}\,\mathrm{d}x
+          =\left[-\mathrm{e}^{-x}\right]_{0}^{5}
+          =1-\mathrm{e}^{-5}
+          \approx\boxed{0.993262053}
+        \]
+        <p>CASIO 계산기의 정적분 기능으로 직접 계산하면 약 \(0.993262053\)에 가까운 값이 표시됩니다. 표시 자릿수에 따라 마지막 숫자는 다를 수 있습니다.</p>
+        <p><b>③ 두 결과 비교</b><br>
+        \(0\sim5\) 구간의 적분값은 약 \(0.993262\)이고, \(0\sim\infty\) 전체 적분값은 \(1\)입니다. 즉 0~5까지만 적분해도 전체 면적의 약 <b>99.33%</b>를 포함합니다.</p>
+        <p><b>핵심 개념</b><br>
+        무한대는 실제 숫자가 아니므로 계산기에 상한 \(\infty\)를 직접 넣는 것이 아니라, 손으로는 극한을 이용하고 계산기로는 0~5처럼 유한한 구간을 수치적분해 결과를 비교합니다.</p>`
+    },
+    {
+      title: String.raw`가우스 적분: \(\mathrm{e}^{-x^{2}}\)의 0~무한대 적분`,
+      sub: '가우스 적분의 √π 공식을 이용해 손으로 계산하세요.',
+      body: String.raw`
+        <p>다음 이상적분을 <b>손으로 계산</b>하세요.</p>
+        <div class="math">\[ \int_{0}^{\infty} \mathrm{e}^{-x^{2}}\,\mathrm{d}x \]</div>
+        <p>이번 문제에서는 적분을 처음부터 유도하지 말고, 다음 <b>가우스 적분 공식</b>을 이용하세요.</p>
+        <div class="math">\[ \int_{-\infty}^{\infty} \mathrm{e}^{-x^{2}}\,\mathrm{d}x=\sqrt{\pi} \]</div>
+        <p>함수의 대칭성을 이용해 0부터 무한대까지의 적분값을 구하고, 소수값으로도 나타내세요.</p>`,
+      hint: String.raw`<b>힌트</b><br>
+        · \(\mathrm{e}^{-x^2}\)는 짝함수입니다. 즉 \(f(-x)=f(x)\)예요.<br>
+        · 짝함수의 경우 \(\displaystyle\int_{-\infty}^{\infty}f(x)\,dx=2\int_0^{\infty}f(x)\,dx\) 입니다.<br>
+        · 따라서 주어진 공식의 양변을 2로 나누면 됩니다.`,
+      answer: String.raw`<b>정답 및 풀이</b>
+        <ol>
+          <li>가우스 적분 공식에서 시작합니다.
+            \[ \int_{-\infty}^{\infty}\mathrm{e}^{-x^2}\,\mathrm{d}x=\sqrt{\pi} \]</li>
+          <li>\(\mathrm{e}^{-x^2}\)는 짝함수이므로 양쪽 면적이 같습니다.
+            \[ 2\int_0^{\infty}\mathrm{e}^{-x^2}\,\mathrm{d}x=\sqrt{\pi} \]</li>
+          <li>양변을 2로 나눕니다.
+            \[ \boxed{\int_0^{\infty}\mathrm{e}^{-x^2}\,\mathrm{d}x=\frac{\sqrt{\pi}}{2}} \]</li>
+        </ol>
+        <p><b>수치값</b></p>
+        \[ \frac{\sqrt{\pi}}{2}\approx\boxed{0.886226925} \]
+        <p><b>핵심</b>: 이 문제의 포인트는 새로운 적분 기법으로 직접 적분하는 것이 아니라, <b>가우스 적분 공식과 짝함수의 대칭성</b>을 연결하는 것입니다.</p>
+        <p><b>비교</b>: \(\displaystyle\int_0^{\infty}e^{-x}\,dx=1\)이므로, \(\displaystyle\int_0^{\infty}e^{-x^2}\,dx\approx0.8862\)는 이보다 작은 값입니다.</p>`
+    }
   ];
 
   const carousel = document.getElementById('carousel');
