@@ -560,6 +560,53 @@
         \[ \frac{\sqrt{\pi}}{2}\approx\boxed{0.886226925} \]
         <p><b>핵심</b>: 이 문제의 포인트는 새로운 적분 기법으로 직접 적분하는 것이 아니라, <b>가우스 적분 공식과 짝함수의 대칭성</b>을 연결하는 것입니다.</p>
         <p><b>비교</b>: \(\displaystyle\int_0^{\infty}e^{-x}\,dx=1\)이므로, \(\displaystyle\int_0^{\infty}e^{-x^2}\,dx\approx0.8862\)는 이보다 작은 값입니다.</p>`
+    },
+    {
+      title: String.raw`파스타 가닥 길이의 확률 (정규분포)`,
+      sub: '15 cm로 자른 파스타, 표준편차 3 mm — 149.5~150.5 mm일 확률은?',
+      body: String.raw`
+        <p>파스타 가닥을 <b>15 cm</b>로 잘랐습니다. 잘라 놓은 가닥들을 뽑아 길이를 재어 보니 <b>표준편차가 3 mm</b>였습니다.</p>
+        <p>가닥의 길이는 평균이 목표 길이인 정규분포를 따른다고 가정합니다.</p>
+        <div class="math">\[ X\sim N(\mu,\ \sigma^{2}),\qquad \mu=15\ \text{cm},\quad \sigma=3\ \text{mm} \]</div>
+        <p>어느 한 가닥을 뽑았을 때, 그 길이가 <b>149.5 mm 이상 150.5 mm 이하</b>일 확률을 <b>공학계산기</b>로 구하세요.</p>
+        <div class="math">\[ P(149.5\le X\le 150.5)=\ ? \]</div>
+        <p><b>방법 ①</b> 계산기의 정규분포 구간확률(Normal CD) 기능으로 구하세요.</p>
+        <p><b>방법 ②</b> 정규분포의 확률밀도함수를 <b>정적분 키(\(\int\mathrm{d}x\))</b>로 직접 적분해서 구하고, ①과 같은 값이 나오는지 확인하세요.</p>
+        <div class="math">\[ f(x)=\frac{1}{\sigma\sqrt{2\pi}}\,\mathrm{e}^{-\frac{(x-\mu)^{2}}{2\sigma^{2}}} \]</div>`,
+      hint: String.raw`<b>힌트</b><br>
+        · <b>단위를 먼저 통일</b>하세요. \(15\ \text{cm}=150\ \text{mm}\) 이므로 \(\mu=150,\ \sigma=3\) (단위 mm)입니다.<br>
+        · 계산기의 <b>정규분포 구간확률(Normal CD)</b> 기능을 쓰면 돼요. 입력값은 하한, 상한, \(\sigma\), \(\mu\) 입니다. (모델에 따라 <code>MENU</code>의 Distribution 항목에 있어요.)<br>
+        · 그 기능이 없다면 표준화 \(Z=\dfrac{X-\mu}{\sigma}\) 로 바꿔 계산해도 됩니다.<br>
+        · <b>방법 ②</b>: 확률 = 확률밀도함수 \(f(x)\) 아래의 <b>면적</b>이에요. \(\mu=150,\ \sigma=3\)을 넣으면 \(f(x)=\dfrac{1}{3\sqrt{2\pi}}\,\mathrm{e}^{-(x-150)^{2}/18}\) 이고, 아래끝 149.5, 위끝 150.5로 적분하세요.<br>
+        · 계산기는 <b>적분 구간이 유한</b>해야 잘 계산해요. 이 문제는 구간이 [149.5, 150.5]라서 그대로 입력하면 됩니다.`,
+      answer: String.raw`<b>정답: 약 0.1324 (약 13.2 %)</b>
+        <p><b>① 단위 통일</b></p>
+        \[ \mu=15\ \text{cm}=150\ \text{mm},\qquad \sigma=3\ \text{mm} \]
+        <p><b>② 계산기 Normal CD 입력</b></p>
+        <ul>
+          <li>Lower(하한) = <code>149.5</code></li>
+          <li>Upper(상한) = <code>150.5</code></li>
+          <li>\(\sigma\) = <code>3</code></li>
+          <li>\(\mu\) = <code>150</code></li>
+        </ul>
+        \[ P(149.5\le X\le 150.5)\approx\boxed{0.132367665} \]
+        <p><b>③ 정적분 키로 계산 (방법 ②)</b></p>
+        \[ P=\int_{149.5}^{150.5}\frac{1}{3\sqrt{2\pi}}\,\mathrm{e}^{-\frac{(x-150)^{2}}{18}}\,\mathrm{d}x\approx\boxed{0.132367665} \]
+        <ul>
+          <li>정적분 템플릿을 열고 함수 칸에 <code>(1÷(3√(2π)))e^(−(X−150)²÷18)</code> 을 입력합니다. (<code>e^(</code>는 <code>SHIFT</code> + <code>ln</code>)</li>
+          <li>아래끝 = <code>149.5</code>, 위끝 = <code>150.5</code></li>
+          <li>Normal CD 결과와 같은 값이 나오면 정답입니다. 정적분은 수치 계산이라 마지막 자리가 조금 다를 수 있어요.</li>
+        </ul>
+        <p><b>계산 팁</b>: 평균을 \(0\)으로 옮겨 \(\displaystyle\int_{-0.5}^{0.5}\frac{1}{3\sqrt{2\pi}}\,\mathrm{e}^{-x^{2}/18}\,\mathrm{d}x\) 로 입력해도 같아요. 숫자가 작아져서 입력 실수가 줄어요. 이 식이 짝함수라서 \(2\displaystyle\int_{0}^{0.5}\)로 계산해도 됩니다.</p>
+        <p><b>④ 표준화로 확인 (손계산 방식)</b></p>
+        \[ z_1=\frac{149.5-150}{3}=-\frac16,\qquad z_2=\frac{150.5-150}{3}=+\frac16 \]
+        \[ P=\Phi\!\left(\tfrac16\right)-\Phi\!\left(-\tfrac16\right)=2\,\Phi\!\left(\tfrac16\right)-1\approx 2(0.566184)-1\approx 0.1324 \]
+        <p><b>⑤ 어림 확인</b><br>
+        구간 폭이 1 mm로 아주 좁으니, 평균에서의 확률밀도 \(f(150)\)에 폭 1을 곱한 값과 거의 같아야 해요.
+        \[ f(150)\times 1=\frac{1}{3\sqrt{2\pi}}\approx 0.1330 \]
+        계산값 \(0.1324\)와 거의 일치합니다.</p>
+        <p><b>해석</b>: 파스타 100가닥 중 약 <b>13개</b>가 149.5~150.5 mm, 즉 목표 길이 ±0.5 mm 안에 들어옵니다.</p>
+        <p><b>주의</b>: \(\sigma\)에 \(3\)이 아니라 \(0.3\) (cm 단위)을 넣으면서 \(\mu\)와 구간은 mm로 넣으면 단위가 섞여 완전히 다른 값이 나와요. 반드시 <b>모두 mm</b>로 맞추세요.</p>`
     }
   ];
 
