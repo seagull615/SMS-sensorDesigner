@@ -727,6 +727,186 @@
           <li>문항 4: <code>1.96 ÷ 0.05</code></li>
         </ul>
         <p><b>물리적 의미</b>: 헬륨과 네온의 준위 차이는 작지만, 632.8 nm 광자의 에너지는 그 차이보다 약 39.2배 커요. 두 값은 서로 다른 물리적 과정에 해당합니다.</p>`
+    },
+    {
+      title: String.raw`광섬유 링크 손실 예산 (dB 계산)`,
+      sub: '손실 상수 3개를 저장하고, 수신 파워를 dBm과 μW로 구해 보세요.',
+      body: String.raw`
+        <p><b>계산기 상수 입력</b></p>
+        <p>계산을 편하게 하기 위해 다음 상수만 변수에 저장하세요.</p>
+        <ul>
+          <li><b>A</b> = <code>0.2</code> (광섬유 감쇠, dB/km)</li>
+          <li><b>B</b> = <code>0.5</code> (커넥터 1개당 손실, dB)</li>
+          <li><b>C</b> = <code>0.1</code> (융착점 1개당 손실, dB)</li>
+        </ul>
+        <p>출력이 <b>2 mW</b>인 광원을 길이 <b>40 km</b> 광섬유 링크에 연결했다. 링크에는 커넥터가 <b>2개</b>, 융착점이 <b>7개</b> 있다.</p>
+        <ol>
+          <li>광원의 출력을 dBm으로 구하시오.</li>
+          <li>링크의 총 손실을 dB로 구하시오.</li>
+          <li>수신단의 광파워를 dBm으로 구하시오.</li>
+          <li>수신단의 광파워를 mW와 μW로 환산하시오.</li>
+        </ol>`,
+      hint: String.raw`<b>힌트</b><br>
+        · dBm은 1 mW를 기준으로 한 로그 단위예요. \(P\,[\mathrm{dBm}]=10\log_{10}\dfrac{P\,[\mathrm{mW}]}{1\,\mathrm{mW}}\) 입니다.<br>
+        · 손실은 dB끼리 <b>더하기</b>만 하면 돼요. 광섬유는 (감쇠 × 길이), 커넥터와 융착점은 (개당 손실 × 개수)입니다.<br>
+        · 수신 파워(dBm) = 출력(dBm) − 총 손실(dB) 이에요.<br>
+        · dBm을 mW로 되돌릴 때는 \(P\,[\mathrm{mW}]=10^{\,P[\mathrm{dBm}]/10}\) 입니다. 계산기의 <code>10ˣ</code> 키를 쓰세요.`,
+      answer: String.raw`<b>정답 및 풀이</b>
+        <ol>
+          <li><b>광원 출력 (dBm)</b>
+            \[P_{\mathrm{tx}}=10\log_{10}(2)\approx\boxed{3.01\ \mathrm{dBm}}\]</li>
+          <li><b>총 손실</b>
+            \[L=\underbrace{0.2\times40}_{\text{광섬유 }8}+\underbrace{0.5\times2}_{\text{커넥터 }1}+\underbrace{0.1\times7}_{\text{융착 }0.7}=\boxed{9.7\ \mathrm{dB}}\]</li>
+          <li><b>수신 파워 (dBm)</b>
+            \[P_{\mathrm{rx}}=3.01-9.7=\boxed{-6.69\ \mathrm{dBm}}\]</li>
+          <li><b>mW와 μW로 환산</b>
+            \[P_{\mathrm{rx}}=10^{-6.69/10}\approx\boxed{0.214\ \mathrm{mW}}=\boxed{214\ \mu\mathrm{W}}\]</li>
+        </ol>
+        <p><b>계산기 입력 예</b></p>
+        <ul>
+          <li>문항 1: <code>10 × log(2)</code></li>
+          <li>문항 2: <code>A × 40 + B × 2 + C × 7</code></li>
+          <li>문항 3: <code>3.01 − 9.7</code></li>
+          <li>문항 4: <code>10^(−6.69 ÷ 10)</code> → mW, 여기에 <code>× 1000</code> → μW</li>
+        </ul>
+        <p><b>어림 확인</b>: 3 dB가 줄 때마다 파워가 약 절반이 돼요. 9.7 dB는 3 dB의 약 3.2번이니 \(2^{3.2}\approx9.3\)배 줄어듭니다. \(2\ \mathrm{mW}\div9.3\approx0.21\ \mathrm{mW}\)로 계산값과 맞아요.</p>
+        <p><b>주의</b>: dB끼리는 더하고 빼지만, <b>mW 값끼리는 dB 방식으로 더하면 안 돼요.</b> 반드시 dBm으로 바꿔서 손실을 빼고, 마지막에 mW로 되돌리세요.</p>`
+    },
+    {
+      title: String.raw`광섬유의 NA와 수광각, 단일모드 조건`,
+      sub: '굴절률 2개와 파장을 저장하고, NA·수광각·임계각·코어 지름 한계를 구해 보세요.',
+      body: String.raw`
+        <p><b>계산기 상수 입력</b></p>
+        <p>계산을 편하게 하기 위해 다음 상수만 변수에 저장하세요.</p>
+        <ul>
+          <li><b>A</b> = <code>1.48</code> (코어 굴절률 \(n_1\))</li>
+          <li><b>B</b> = <code>1.46</code> (클래딩 굴절률 \(n_2\))</li>
+          <li><b>C</b> = <code>1.55</code> (파장, μm)</li>
+        </ul>
+        <p>계단형 굴절률 광섬유의 코어 굴절률은 \(n_1\), 클래딩 굴절률은 \(n_2\)이고, 바깥은 공기(\(n=1\))라고 하자.</p>
+        <ol>
+          <li>이 광섬유의 개구수 NA를 구하시오.</li>
+          <li>공기 중에서의 최대 수광각 \(\theta_0\)를 도(°)로 구하시오.</li>
+          <li>코어와 클래딩 경계에서의 임계각 \(\theta_c\)를 도(°)로 구하시오.</li>
+          <li>이 파장에서 단일모드가 되려면 \(V<2.405\)여야 한다. 코어 <b>지름</b>의 최댓값을 μm로 구하시오.</li>
+        </ol>`,
+      hint: String.raw`<b>힌트</b><br>
+        · 개구수는 \(\mathrm{NA}=\sqrt{n_1^{2}-n_2^{2}}\) 입니다.<br>
+        · 공기 중 수광각은 \(\sin\theta_0=\mathrm{NA}\) 에서 구해요. 계산기의 <code>sin⁻¹</code> 키를 쓰세요.<br>
+        · 전반사 임계각은 \(\sin\theta_c=\dfrac{n_2}{n_1}\) 입니다.<br>
+        · V-number는 \(V=\dfrac{2\pi a}{\lambda}\,\mathrm{NA}\) (\(a\)는 코어 <b>반지름</b>)예요. \(V=2.405\)일 때의 \(a\)를 구한 뒤 2배 하면 지름입니다.<br>
+        · 각도를 구하기 전에 계산기를 반드시 <b>도(DEG)</b> 모드로 두세요.`,
+      answer: String.raw`<b>정답 및 풀이</b>
+        <ol>
+          <li><b>개구수</b>
+            \[\mathrm{NA}=\sqrt{1.48^{2}-1.46^{2}}=\sqrt{0.0588}\approx\boxed{0.2425}\]</li>
+          <li><b>최대 수광각</b>
+            \[\theta_0=\sin^{-1}(0.2425)\approx\boxed{14.03^\circ}\]</li>
+          <li><b>임계각</b>
+            \[\theta_c=\sin^{-1}\!\left(\frac{1.46}{1.48}\right)\approx\boxed{80.57^\circ}\]</li>
+          <li><b>단일모드 코어 지름의 최댓값</b>
+            \[V=\frac{2\pi a}{\lambda}\mathrm{NA}=2.405\ \Rightarrow\ a=\frac{2.405\,\lambda}{2\pi\,\mathrm{NA}}\approx2.447\ \mu\mathrm{m}\]
+            \[2a=\frac{2.405\,\lambda}{\pi\,\mathrm{NA}}\approx\boxed{4.89\ \mu\mathrm{m}}\]</li>
+        </ol>
+        <p><b>계산기 입력 예 (DEG 모드)</b></p>
+        <ul>
+          <li>문항 1: <code>√(A² − B²)</code></li>
+          <li>문항 2: <code>sin⁻¹(√(A² − B²))</code></li>
+          <li>문항 3: <code>sin⁻¹(B ÷ A)</code></li>
+          <li>문항 4: <code>2.405 × C ÷ (π × √(A² − B²))</code></li>
+        </ul>
+        <p><b>해석</b>: 수광각이 약 14°라서, 광섬유 끝면에서 이 각도보다 크게 기울어져 들어온 빛은 코어에 갇히지 못해요. 또 코어 지름이 약 4.9 μm보다 크면 이 파장에서 단일모드가 아니게 됩니다. 예를 들어 반지름 4 μm 코어라면 \(V\approx3.93\)이라 여러 모드가 생겨요.</p>
+        <p><b>주의</b>: 계산기가 <b>RAD 모드</b>이면 <code>sin⁻¹</code> 결과가 라디안으로 나와요 (0.2449 같은 값). 이 문제에서 \(\theta_0\)는 도(°)로 답해야 합니다.</p>`
+    },
+    {
+      title: String.raw`1550 nm 광자 1개의 에너지와 포토다이오드 광전류`,
+      sub: '상수 3개를 저장하고, 주파수 → 광자 에너지 → 초당 광자 수 → 광전류를 구해 보세요.',
+      body: String.raw`
+        <p><b>계산기 상수 입력</b></p>
+        <p>계산을 편하게 하기 위해 다음 상수만 변수에 저장하세요.</p>
+        <ul>
+          <li><b>A</b> = <code>1.602 × 10⁻¹⁹</code> (전자 전하, C / eV를 J로 변환)</li>
+          <li><b>B</b> = <code>6.626 × 10⁻³⁴</code> (플랑크 상수, J·s)</li>
+          <li><b>C</b> = <code>2.998 × 10⁸</code> (빛의 속도, m/s)</li>
+        </ul>
+        <p>파장 <b>1550 nm</b>, 광파워 <b>1 mW</b>인 빛이 포토다이오드에 들어온다. 포토다이오드의 양자효율은 <b>0.8</b>(광자 1개당 전자 0.8개)이라고 하자.</p>
+        <ol>
+          <li>이 빛의 주파수를 THz로 구하시오.</li>
+          <li>광자 1개의 에너지를 J와 eV로 구하시오.</li>
+          <li>1 mW의 빛이 1초 동안 운반하는 광자 수를 구하시오.</li>
+          <li>포토다이오드에서 나오는 광전류(mA)와 응답도(A/W)를 구하시오.</li>
+        </ol>`,
+      hint: String.raw`<b>힌트</b><br>
+        · 주파수는 \(\nu=\dfrac{c}{\lambda}\) 입니다. 파장은 nm가 아니라 <b>m</b>로 대입하세요 (1550 nm = \(1550\times10^{-9}\) m).<br>
+        · 광자 에너지는 \(E=h\nu=\dfrac{hc}{\lambda}\) 이고, J를 eV로 바꾸려면 A로 나누면 돼요.<br>
+        · 광파워 1 mW = 1 mJ/s 이므로, 초당 광자 수는 \(\dfrac{P}{E}\) 입니다. (1 mW = \(10^{-3}\) W)<br>
+        · 광전류는 (초당 광자 수) × (양자효율) × (전자 전하) 입니다. 응답도는 광전류를 광파워로 나눈 값이에요.`,
+      answer: String.raw`<b>정답 및 풀이</b>
+        <ol>
+          <li><b>주파수</b>
+            \[\nu=\frac{c}{\lambda}=\frac{2.998\times10^{8}}{1550\times10^{-9}}\approx1.934\times10^{14}\ \mathrm{Hz}=\boxed{193.4\ \mathrm{THz}}\]</li>
+          <li><b>광자 1개의 에너지</b>
+            \[E=\frac{hc}{\lambda}\approx\boxed{1.282\times10^{-19}\ \mathrm{J}}\]
+            \[E=\frac{1.282\times10^{-19}}{1.602\times10^{-19}}\approx\boxed{0.800\ \mathrm{eV}}\]</li>
+          <li><b>초당 광자 수</b>
+            \[N=\frac{P}{E}=\frac{10^{-3}}{1.282\times10^{-19}}\approx\boxed{7.80\times10^{15}\ \text{개/초}}\]</li>
+          <li><b>광전류와 응답도</b>
+            \[I=\eta\,N\,q=0.8\times7.80\times10^{15}\times1.602\times10^{-19}\approx\boxed{1.00\ \mathrm{mA}}\]
+            \[R=\frac{I}{P}=\frac{1.00\ \mathrm{mA}}{1\ \mathrm{mW}}=\boxed{1.00\ \mathrm{A/W}}\]</li>
+        </ol>
+        <p><b>계산기 입력 예</b></p>
+        <ul>
+          <li>문항 1: <code>C ÷ (1550 × 10⁻⁹)</code> → Hz, 이어서 <code>÷ 10¹²</code> → THz</li>
+          <li>문항 2: <code>B × C ÷ (1550 × 10⁻⁹)</code> → J, 이어서 <code>Ans ÷ A</code> → eV</li>
+          <li>문항 3: <code>10⁻³ ÷ (B × C ÷ (1550 × 10⁻⁹))</code></li>
+          <li>문항 4: <code>0.8 × 7.80 × 10¹⁵ × A</code> → A, 이어서 <code>× 1000</code> → mA</li>
+        </ul>
+        <p><b>한 번에 쓰는 식</b>: 응답도는 \(R=\dfrac{\eta\,q\,\lambda}{hc}\) 로 정리돼요. 파장이 길수록 광자 1개의 에너지가 작아서, 같은 광파워라면 광자가 더 많이 들어오고 응답도가 커집니다.</p>
+        <p><b>주의</b>: 문항 3에서 광파워는 mW가 아니라 <b>W</b>로 넣어야 해요 (\(10^{-3}\)). 단위를 mW 그대로 \(1\)로 넣으면 1000배 큰 값이 나옵니다.</p>`
+    },
+    {
+      title: String.raw`FBG 스트레인 센서의 파장 이동과 최소 감지 스트레인`,
+      sub: '상수 3개를 저장하고, 브래그 파장·파장 이동량·감도·분해능을 구해 보세요.',
+      body: String.raw`
+        <p><b>계산기 상수 입력</b></p>
+        <p>계산을 편하게 하기 위해 다음 상수만 변수에 저장하세요.</p>
+        <ul>
+          <li><b>A</b> = <code>1.447</code> (유효 굴절률 \(n_{\mathrm{eff}}\))</li>
+          <li><b>B</b> = <code>0.22</code> (유효 광탄성 계수 \(p_e\))</li>
+          <li><b>C</b> = <code>535</code> (격자 주기 \(\Lambda\), nm)</li>
+        </ul>
+        <p>FBG(광섬유 브래그 격자) 센서의 브래그 파장은 \(\lambda_B=2\,n_{\mathrm{eff}}\,\Lambda\) 이고, 스트레인 \(\varepsilon\)가 가해지면 파장이 \(\Delta\lambda=\lambda_B\,(1-p_e)\,\varepsilon\) 만큼 이동한다. (온도는 일정하다고 하자.)</p>
+        <ol>
+          <li>브래그 파장 \(\lambda_B\)를 nm로 구하시오.</li>
+          <li>스트레인 <b>1000 με</b>(\(1\ \mathrm{με}=10^{-6}\))가 가해졌을 때 파장 이동량을 nm와 pm으로 구하시오.</li>
+          <li>이 센서의 스트레인 감도를 pm/με로 구하시오.</li>
+          <li>파장 분해능이 <b>1 pm</b>인 해석기를 쓴다면, 감지할 수 있는 최소 스트레인은 몇 με인가?</li>
+        </ol>`,
+      hint: String.raw`<b>힌트</b><br>
+        · 브래그 파장은 상수 A, C를 그대로 곱하면 나와요. \(\lambda_B=2\times A\times C\) 입니다.<br>
+        · 스트레인 1000 με는 \(1000\times10^{-6}=10^{-3}\) 이에요.<br>
+        · 1 nm = 1000 pm 입니다. 계산 결과가 nm로 나오면 pm으로 바꾸기 위해 1000을 곱하세요.<br>
+        · 감도는 \(\dfrac{\Delta\lambda}{\varepsilon}\) (1 με당 몇 pm 이동하는지)이고, 최소 감지 스트레인은 분해능을 감도로 나눈 값입니다.`,
+      answer: String.raw`<b>정답 및 풀이</b>
+        <ol>
+          <li><b>브래그 파장</b>
+            \[\lambda_B=2\times1.447\times535=\boxed{1548.3\ \mathrm{nm}}\]</li>
+          <li><b>1000 με일 때 파장 이동량</b>
+            \[\Delta\lambda=1548.29\times(1-0.22)\times10^{-3}\approx\boxed{1.208\ \mathrm{nm}}=\boxed{1208\ \mathrm{pm}}\]</li>
+          <li><b>스트레인 감도</b>
+            \[\frac{\Delta\lambda}{\varepsilon}=\frac{1208\ \mathrm{pm}}{1000\ \mathrm{με}}\approx\boxed{1.208\ \mathrm{pm/με}}\]</li>
+          <li><b>최소 감지 스트레인</b>
+            \[\varepsilon_{\min}=\frac{1\ \mathrm{pm}}{1.208\ \mathrm{pm/με}}\approx\boxed{0.83\ \mathrm{με}}\]</li>
+        </ol>
+        <p><b>계산기 입력 예</b></p>
+        <ul>
+          <li>문항 1: <code>2 × A × C</code></li>
+          <li>문항 2: <code>2 × A × C × (1 − B) × 1000 × 10⁻⁶</code> → nm, 이어서 <code>× 1000</code> → pm</li>
+          <li>문항 3: <code>1208 ÷ 1000</code></li>
+          <li>문항 4: <code>1 ÷ 1.208</code></li>
+        </ul>
+        <p><b>해석</b>: 1550 nm 근처의 FBG는 약 1.2 pm/με의 감도를 가져요. 1 pm 분해능이면 1 με보다 작은 스트레인도 읽을 수 있고, 1000 με면 파장이 1 nm 넘게 움직입니다.</p>
+        <p><b>주의</b>: 스트레인 단위 με는 \(10^{-6}\)이에요. 1000 με를 \(1000\)이나 \(10^{-6}\)으로 넣으면 완전히 다른 값이 나옵니다. 또 nm와 pm을 섞지 않도록 주의하세요.</p>`
     }
   ];
 
