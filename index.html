@@ -232,6 +232,22 @@
   .pcard .no{font-size:0.78rem;font-weight:700;color:var(--accent);}
   .pcard .ttl{font-size:1rem;font-weight:600;line-height:1.4;}
   .pcard .sub{font-size:0.82rem;color:var(--muted);line-height:1.5;}
+  /* 유형 필터 칩 + 목차 */
+  .type-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
+  .tchip{appearance:none;background:transparent;border:1px solid var(--panel-border);border-radius:999px;color:var(--muted);font-family:var(--sans);font-size:0.8rem;font-weight:600;padding:0 12px;min-height:32px;cursor:pointer;white-space:nowrap;}
+  .tchip:hover{color:var(--text);border-color:var(--accent);}
+  .tchip.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .tchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .pcard .no .tag{margin-left:8px;padding:1px 8px;border-radius:999px;background:rgba(15,157,135,0.12);color:var(--accent);font-size:0.72rem;font-weight:600;}
+  .toc-wrap{margin-top:22px;}
+  .toc-wrap h3{font-size:1rem;margin:0 0 10px;letter-spacing:-0.01em;}
+  .toc-group{background:var(--panel);border:1px solid var(--panel-border);border-radius:12px;margin-bottom:10px;overflow:hidden;}
+  .toc-head{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:rgba(15,157,135,0.08);font-size:0.88rem;font-weight:700;}
+  .toc-head span{font-size:0.78rem;font-weight:500;color:var(--muted);}
+  .toc-item{appearance:none;display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;background:transparent;border:none;border-top:1px solid var(--panel-border);padding:10px 14px;font-family:var(--sans);font-size:0.9rem;line-height:1.5;color:var(--text);cursor:pointer;}
+  .toc-item:hover{background:rgba(15,157,135,0.06);}
+  .toc-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  .toc-no{flex:none;min-width:22px;font-weight:700;color:var(--accent);}
   .detail{display:none;}
   .detail.show{display:block;}
   .back-btn{appearance:none;background:transparent;border:1px solid var(--panel-border);border-radius:8px;padding:0 12px;min-height:36px;font-family:var(--sans);font-size:0.85rem;color:var(--muted);cursor:pointer;margin-bottom:14px;}
@@ -327,10 +343,15 @@
         <div id="calcList">
           <h2>공학계산기를 사용한 수학문제</h2>
           <div class="unit-note">이 탭에서만 쓰는 단위 <b>아나</b>는 '하나'에서 온 말로, 그냥 <b>1 unit</b>을 뜻해요. (예: 30 아나 = 30 unit)</div>
+          <div class="type-chips" id="typeChips" aria-label="유형별 보기"></div>
           <div class="carousel-row">
             <button class="car-btn" id="carPrev" aria-label="이전 카드">&#9664;</button>
             <div class="carousel" id="carousel"></div>
             <button class="car-btn" id="carNext" aria-label="다음 카드">&#9654;</button>
+          </div>
+          <div class="toc-wrap">
+            <h3>문제 목차 (유형별)</h3>
+            <div id="toc"></div>
           </div>
         </div>
         <div class="detail" id="calcDetail"></div>
@@ -409,6 +430,7 @@
   // 문제를 더 만들려면 이 배열에 객체를 추가하면 돼요.
   const PROBLEMS = [
     {
+      type: '지수·수치 비교',
       title: String.raw`\(2.718^{-x}\) 와 \(\mathrm{e}^{-x}\), 어느 쪽이 클까?`,
       sub: 'x = 30 아나일 때 두 값을 비교해 보세요.',
       body: String.raw`
@@ -430,6 +452,7 @@
         <b>계산기 팁</b>: 두 값이 거의 같아서 앞자리 "9.3"까지 똑같이 보여요. 이럴 땐 <b>세 번째 자리 이후</b>를 비교하거나, 두 값의 <b>비(나눗셈)</b>를 구하면 확실해요.`
     },
     {
+      type: '적분',
       title: String.raw`\(x\sin^{2}x\) 를 0~30 아나까지 적분`,
       sub: '손으로 적분한 뒤, 공학계산기로 x=30을 대입해 보세요.',
       body: String.raw`
@@ -506,6 +529,7 @@
     }
     ,
     {
+      type: '적분',
       title: String.raw`\(\mathrm{e}^{-x}\) 적분: 무한대 구간 손계산 + CASIO 정적분`,
       sub: '먼저 0~∞를 손으로 계산하고, CASIO로 0~5의 값을 구해 비교해 보세요.',
       body: String.raw`
@@ -548,6 +572,7 @@
         무한대는 실제 숫자가 아니므로 계산기에 상한 \(\infty\)를 직접 넣는 것이 아니라, 손으로는 극한을 이용하고 계산기로는 0~5처럼 유한한 구간을 수치적분해 결과를 비교합니다.</p>`
     },
     {
+      type: '적분',
       title: String.raw`가우스 적분: \(\mathrm{e}^{-x^{2}}\)의 0~무한대 적분`,
       sub: '가우스 적분의 √π 공식을 이용해 손으로 계산하세요.',
       body: String.raw`
@@ -575,6 +600,7 @@
         <p><b>비교</b>: \(\displaystyle\int_0^{\infty}e^{-x}\,dx=1\)이므로, \(\displaystyle\int_0^{\infty}e^{-x^2}\,dx\approx0.8862\)는 이보다 작은 값입니다.</p>`
     },
     {
+      type: '확률·통계',
       title: String.raw`파스타 가닥 길이의 확률 (정규분포)`,
       sub: '15 cm로 자른 파스타, 표준편차 3 mm — 149.5~150.5 mm일 확률은?',
       body: String.raw`
@@ -622,6 +648,7 @@
         <p><b>주의</b>: \(\sigma\)에 \(3\)이 아니라 \(0.3\) (cm 단위)을 넣으면서 \(\mu\)와 구간은 mm로 넣으면 단위가 섞여 완전히 다른 값이 나와요. 반드시 <b>모두 mm</b>로 맞추세요.</p>`
     },
     {
+      type: '적분',
       title: String.raw`\(y=\sin(\pi x)\) 곡선의 길이 (호의 길이)`,
       sub: 'x = 0 ~ 1 아나 구간의 곡선 길이를 식으로 세우고 계산기로 구하세요.',
       body: String.raw`
@@ -686,6 +713,7 @@
         <p><b>핵심</b>: 호의 길이는 <b>식을 세우는 것</b>(손)과 <b>값을 구하는 것</b>(계산기)을 나눠서 하는 문제예요. 계산기의 정적분은 \(\sqrt{\ }\) 안에 삼각함수가 들어간 이런 식도 그대로 계산해 줍니다.</p>`
     },
     {
+      type: '광학·광섬유',
       title: String.raw`He-Ne 레이저의 여기 에너지와 광자 에너지`,
       sub: '상수 몇 개만 계산기에 저장하고, 에너지 준위와 광자 에너지를 계산해 보세요.',
       body: String.raw`
@@ -729,6 +757,7 @@
         <p><b>물리적 의미</b>: 헬륨과 네온의 준위 차이는 작지만, 632.8 nm 광자의 에너지는 그 차이보다 약 39.2배 커요. 두 값은 서로 다른 물리적 과정에 해당합니다.</p>`
     },
     {
+      type: '광학·광섬유',
       title: String.raw`광섬유 링크 손실 예산 (dB 계산)`,
       sub: '손실 상수 3개를 저장하고, 수신 파워를 dBm과 μW로 구해 보세요.',
       body: String.raw`
@@ -773,6 +802,7 @@
         <p><b>주의</b>: dB끼리는 더하고 빼지만, <b>mW 값끼리는 dB 방식으로 더하면 안 돼요.</b> 반드시 dBm으로 바꿔서 손실을 빼고, 마지막에 mW로 되돌리세요.</p>`
     },
     {
+      type: '광학·광섬유',
       title: String.raw`광섬유의 NA와 수광각, 단일모드 조건`,
       sub: '굴절률 2개와 파장을 저장하고, NA·수광각·임계각·코어 지름 한계를 구해 보세요.',
       body: String.raw`
@@ -819,6 +849,7 @@
         <p><b>주의</b>: 계산기가 <b>RAD 모드</b>이면 <code>sin⁻¹</code> 결과가 라디안으로 나와요 (0.2449 같은 값). 이 문제에서 \(\theta_0\)는 도(°)로 답해야 합니다.</p>`
     },
     {
+      type: '광학·광섬유',
       title: String.raw`1550 nm 광자 1개의 에너지와 포토다이오드 광전류`,
       sub: '상수 3개를 저장하고, 주파수 → 광자 에너지 → 초당 광자 수 → 광전류를 구해 보세요.',
       body: String.raw`
@@ -865,6 +896,7 @@
         <p><b>주의</b>: 문항 3에서 광파워는 mW가 아니라 <b>W</b>로 넣어야 해요 (\(10^{-3}\)). 단위를 mW 그대로 \(1\)로 넣으면 1000배 큰 값이 나옵니다.</p>`
     },
     {
+      type: '광학·광섬유',
       title: String.raw`FBG 스트레인 센서의 파장 이동과 최소 감지 스트레인`,
       sub: '상수 3개를 저장하고, 브래그 파장·파장 이동량·감도·분해능을 구해 보세요.',
       body: String.raw`
@@ -908,19 +940,251 @@
         <p><b>해석</b>: 1550 nm 근처의 FBG는 약 1.2 pm/με의 감도를 가져요. 1 pm 분해능이면 1 με보다 작은 스트레인도 읽을 수 있고, 1000 με면 파장이 1 nm 넘게 움직입니다.</p>
         <p><b>주의</b>: 스트레인 단위 με는 \(10^{-6}\)이에요. 1000 με를 \(1000\)이나 \(10^{-6}\)으로 넣으면 완전히 다른 값이 나옵니다. 또 nm와 pm을 섞지 않도록 주의하세요.</p>`
     }
+    ,
+    {
+      type: '열전달·히트싱크',
+      title: String.raw`방열 20 W일 때 접합 온도는? (열저항 직렬 모델)`,
+      sub: '열저항 3개를 저장하고, 접합 온도·허용 전력·필요한 히트싱크 열저항을 구해 보세요.',
+      body: String.raw`
+        <p><b>계산기 상수 입력</b></p>
+        <p>열저항은 전기저항처럼 <b>직렬로 더해요</b>. 다음 값을 변수에 저장하세요.</p>
+        <ul>
+          <li><b>A</b> = <code>1.5</code> (접합 → 케이스 열저항 \(R_{jc}\), K/W)</li>
+          <li><b>B</b> = <code>0.5</code> (케이스 → 방열판, 열 그리스 층 \(R_{cs}\), K/W)</li>
+          <li><b>C</b> = <code>2.0</code> (방열판 → 공기 \(R_{sa}\), K/W)</li>
+        </ul>
+        <div class="math">\[ T_j = T_a + P\,(R_{jc}+R_{cs}+R_{sa}) \]</div>
+        <p>레이저 다이오드가 <b>20 W</b>를 열로 내보내고, 주변 온도는 <b>25 °C</b>라고 하자.</p>
+        <ol>
+          <li>총 열저항 \(R_{tot}\)을 구하시오.</li>
+          <li>접합 온도 \(T_j\)를 구하시오.</li>
+          <li>접합 온도를 <b>125 °C</b>까지 허용한다면, 최대 몇 W까지 방열할 수 있는가?</li>
+          <li>방열이 <b>30 W</b>이고 접합 온도를 <b>100 °C 이하</b>로 유지하려면, 방열판 열저항 \(R_{sa}\)는 최대 얼마여야 하는가? (A, B는 그대로)</li>
+        </ol>`,
+      hint: String.raw`<b>힌트</b><br>
+        · 옴의 법칙의 열 버전이에요: 전압 ↔ 온도차 \(\Delta T\), 전류 ↔ 방열량 \(P\)(W), 저항 ↔ 열저항(K/W).<br>
+        · 즉 \(\Delta T = P\times R\) 입니다.<br>
+        · 4번은 목표 \(R_{tot}\)을 먼저 구한 뒤, 거기서 \(R_{jc}+R_{cs}\)를 빼면 돼요.`,
+      answer: String.raw`<b>정답 및 풀이</b>
+        <ol>
+          <li><b>총 열저항</b>
+            \[R_{tot}=1.5+0.5+2.0=\boxed{4.0\ \mathrm{K/W}}\]</li>
+          <li><b>접합 온도</b>
+            \[T_j=25+20\times4.0=\boxed{105\ ^\circ\mathrm{C}}\]</li>
+          <li><b>허용 방열량</b>
+            \[P_{max}=\frac{125-25}{4.0}=\boxed{25\ \mathrm{W}}\]</li>
+          <li><b>필요한 \(R_{sa}\)</b>
+            \[R_{tot}\le\frac{100-25}{30}=2.5\ \mathrm{K/W}\]
+            \[R_{sa}\le2.5-(1.5+0.5)=\boxed{0.5\ \mathrm{K/W}}\]</li>
+        </ol>
+        <p><b>계산기 입력 예</b></p>
+        <ul>
+          <li>문항 2: <code>25 + 20 × (A + B + C)</code></li>
+          <li>문항 3: <code>(125 − 25) ÷ (A + B + C)</code></li>
+          <li>문항 4: <code>(100 − 25) ÷ 30 − (A + B)</code></li>
+        </ul>
+        <p><b>해석</b>: 방열량이 20 W에서 30 W로 1.5배 늘었을 뿐인데, 필요한 방열판 열저항은 2.0 → 0.5 K/W로 <b>4배</b> 낮아져야 해요. 접합 → 케이스 구간(\(R_{jc}\), \(R_{cs}\))은 바꿀 수 없는 몫이라, 남은 온도 여유가 모두 방열판에 걸리기 때문입니다.</p>`
+    }
+    ,
+    {
+      type: '열전달·히트싱크',
+      title: String.raw`구리 베이스와 열 그리스의 온도 강하 (열전도)`,
+      sub: '단면적을 저장하고, 두께 L과 열전도율 k로 열저항 R = L/(kA)를 구해 보세요.',
+      body: String.raw`
+        <p><b>계산기 상수 입력</b></p>
+        <ul>
+          <li><b>A</b> = <code>1.6 × 10⁻³</code> (접촉 면적, m² — 40 mm × 40 mm)</li>
+          <li><b>B</b> = <code>400</code> (구리의 열전도율 k, W/m·K)</li>
+          <li><b>C</b> = <code>200</code> (알루미늄의 열전도율 k, W/m·K)</li>
+        </ul>
+        <div class="math">\[ R=\frac{L}{kA}\ \ [\mathrm{K/W}],\qquad \Delta T = P\,R \]</div>
+        <p>소자에서 <b>50 W</b>의 열이 두께 방향으로 흘러간다고 하자.</p>
+        <ol>
+          <li>두께 <b>5 mm</b> 구리 베이스의 열저항 R을 구하시오.</li>
+          <li>이 구리 베이스 양면의 온도차 \(\Delta T\)를 구하시오.</li>
+          <li>같은 두께를 <b>알루미늄</b>으로 바꾸면 \(\Delta T\)는 얼마인가?</li>
+          <li>접촉면에 열 그리스(k = 3 W/m·K)를 <b>0.1 mm</b> 두께로 발랐다. 이 층의 R과 \(\Delta T\)를 구하시오.</li>
+        </ol>`,
+      hint: String.raw`<b>힌트</b><br>
+        · 두께 L은 <b>m</b>로 바꿔 넣으세요. 5 mm = 0.005 m, 0.1 mm = 0.0001 m 입니다.<br>
+        · 열저항은 \(R = L/(kA)\), 그다음 \(\Delta T = P\times R\) 순서로 구해요.<br>
+        · 4번 결과를 1번과 비교해 보세요. 얇은 층인데도 값이 꽤 커요.`,
+      answer: String.raw`<b>정답 및 풀이</b>
+        <ol>
+          <li><b>구리 5 mm</b>
+            \[R=\frac{0.005}{400\times1.6\times10^{-3}}\approx\boxed{7.81\times10^{-3}\ \mathrm{K/W}}\]</li>
+          <li><b>온도차</b>
+            \[\Delta T=50\times7.81\times10^{-3}\approx\boxed{0.39\ \mathrm{K}}\]</li>
+          <li><b>알루미늄 5 mm</b>
+            \[R=\frac{0.005}{200\times1.6\times10^{-3}}=1.5625\times10^{-2}\ \mathrm{K/W}\]
+            \[\Delta T=50\times1.5625\times10^{-2}\approx\boxed{0.78\ \mathrm{K}}\]</li>
+          <li><b>열 그리스 0.1 mm</b>
+            \[R=\frac{1\times10^{-4}}{3\times1.6\times10^{-3}}\approx\boxed{2.08\times10^{-2}\ \mathrm{K/W}}\]
+            \[\Delta T=50\times2.08\times10^{-2}\approx\boxed{1.0\ \mathrm{K}}\]</li>
+        </ol>
+        <p><b>계산기 입력 예</b></p>
+        <ul>
+          <li>문항 1: <code>0.005 ÷ (B × A)</code></li>
+          <li>문항 3: <code>50 × 0.005 ÷ (C × A)</code></li>
+          <li>문항 4: <code>0.0001 ÷ (3 × A)</code></li>
+        </ul>
+        <p><b>해석</b>: 두께 0.1 mm짜리 열 그리스 층의 열저항(0.0208 K/W)이 5 mm 구리 베이스(0.0078 K/W)보다 약 <b>2.7배</b> 커요. 금속 자체보다 <b>접촉면과 TIM(열 계면 재료)</b>이 병목이 되기 쉽다는 뜻입니다. 또 구리가 알루미늄보다 열전도율이 2배라 같은 두께에서 온도차가 절반이에요.</p>`
+    }
+    ,
+    {
+      type: '열전달·히트싱크',
+      title: String.raw`자연대류 방열판: 방열이 W일 때 표면은 몇 도 오를까? (\(Q=hA\Delta T\))`,
+      sub: 'h와 면적을 저장하고, 자연대류로 버틸 수 있는 방열량과 필요한 면적을 구해 보세요.',
+      body: String.raw`
+        <p><b>계산기 상수 입력</b></p>
+        <ul>
+          <li><b>A</b> = <code>8</code> (자연대류 열전달계수 h, W/m²·K)</li>
+          <li><b>B</b> = <code>0.05</code> (방열판 유효 표면적, m² — 500 cm²)</li>
+          <li><b>C</b> = <code>40</code> (팬을 쓴 강제대류의 h, W/m²·K)</li>
+        </ul>
+        <div class="math">\[ Q = h\,A_s\,\Delta T,\qquad R_{conv}=\frac{1}{h\,A_s} \]</div>
+        <p>방열판 표면과 주변 공기의 온도차를 \(\Delta T\)라 하자.</p>
+        <ol>
+          <li>\(\Delta T = 40\ \mathrm{K}\)일 때, 자연대류로 버릴 수 있는 열 \(Q\)는 몇 W인가?</li>
+          <li>방열이 <b>10 W</b>일 때 표면 온도 상승 \(\Delta T\)와 대류 열저항 \(R_{conv}\)를 구하시오.</li>
+          <li><b>30 W</b>를 \(\Delta T \le 40\ \mathrm{K}\)로 자연대류만으로 버리려면 필요한 면적은?</li>
+          <li>같은 조건에서 팬(h = 40)을 쓰면 필요한 면적은? 자연대류의 몇 분의 1인가?</li>
+        </ol>`,
+      hint: String.raw`<b>힌트</b><br>
+        · \(Q = hA_s\Delta T\) 를 \(\Delta T\)나 \(A_s\)에 대해 정리해서 쓰면 돼요.<br>
+        · \(R_{conv}=1/(hA_s)\) 는 앞 문제의 \(R_{sa}\)에 해당하는 값이에요. \(\Delta T = Q\cdot R_{conv}\) 로도 같은 답이 나옵니다.<br>
+        · 면적은 m²로 계산하고, 마지막에 cm²로 바꿔 보세요 (1 m² = 10⁴ cm²).`,
+      answer: String.raw`<b>정답 및 풀이</b>
+        <ol>
+          <li><b>방열량</b>
+            \[Q=8\times0.05\times40=\boxed{16\ \mathrm{W}}\]</li>
+          <li><b>온도 상승과 열저항</b>
+            \[\Delta T=\frac{10}{8\times0.05}=\boxed{25\ \mathrm{K}},\qquad R_{conv}=\frac{1}{8\times0.05}=\boxed{2.5\ \mathrm{K/W}}\]</li>
+          <li><b>필요 면적 (자연대류)</b>
+            \[A_s=\frac{30}{8\times40}=0.09375\ \mathrm{m^2}\approx\boxed{938\ \mathrm{cm^2}}\]</li>
+          <li><b>필요 면적 (강제대류)</b>
+            \[A_s=\frac{30}{40\times40}=0.01875\ \mathrm{m^2}\approx\boxed{188\ \mathrm{cm^2}}\]
+            \[\frac{8}{40}=\boxed{\tfrac15}\ \text{→ 면적이 }1/5\text{로 줄어요.}\]</li>
+        </ol>
+        <p><b>계산기 입력 예</b></p>
+        <ul>
+          <li>문항 1: <code>A × B × 40</code></li>
+          <li>문항 2: <code>10 ÷ (A × B)</code></li>
+          <li>문항 3: <code>30 ÷ (A × 40)</code></li>
+          <li>문항 4: <code>30 ÷ (C × 40)</code></li>
+        </ul>
+        <p><b>해석</b>: 자연대류는 h가 작아서(대략 5~10 W/m²·K) 방열판이 커야 해요. 팬을 붙이면 h가 몇 배로 커져 같은 방열량을 훨씬 작은 면적으로 처리할 수 있습니다. 이 문제의 h는 대표값이라, 실제 값은 방열판 형상·방향·온도차에 따라 달라져요.</p>`
+    }
+    ,
+    {
+      type: '열전달·히트싱크',
+      title: String.raw`히트싱크는 얼마나 빨리 뜨거워질까? (열용량과 지수 상승)`,
+      sub: '질량·비열로 열용량을 구하고, 온도가 \\(1-\\mathrm{e}^{-t/\\tau}\\) 꼴로 포화되는 과정을 계산해 보세요.',
+      body: String.raw`
+        <p><b>계산기 상수 입력</b></p>
+        <ul>
+          <li><b>A</b> = <code>0.2</code> (알루미늄 방열판 질량, kg)</li>
+          <li><b>B</b> = <code>900</code> (알루미늄 비열 c, J/kg·K)</li>
+          <li><b>C</b> = <code>2.0</code> (방열판 → 공기 열저항 \(R_{sa}\), K/W)</li>
+        </ul>
+        <div class="math">\[ \Delta T(t)=P\,R\,\bigl(1-\mathrm{e}^{-t/\tau}\bigr),\qquad \tau = R\,C_{th},\quad C_{th}=m\,c \]</div>
+        <p>꺼져 있던 방열판(주변 <b>25 °C</b>와 같은 온도)에 <b>20 W</b>의 열을 갑자기 넣기 시작한다고 하자.</p>
+        <ol>
+          <li>방열판의 열용량 \(C_{th}=mc\)를 구하시오.</li>
+          <li>열시상수 \(\tau=R\,C_{th}\)를 초와 분으로 구하시오.</li>
+          <li>충분히 오래 지난 뒤의 온도 상승 \(\Delta T_\infty\)와 방열판 온도를 구하시오.</li>
+          <li>\(t = 300\ \mathrm{s}\)일 때의 온도 상승 \(\Delta T(300)\)과 방열판 온도를 구하시오.</li>
+          <li>온도 상승이 <b>30 K</b>에 도달하는 데 걸리는 시간은?</li>
+        </ol>`,
+      hint: String.raw`<b>힌트</b><br>
+        · 열용량은 \(C_{th}=m\times c\) (J/K) 이고, 시상수는 \(\tau = R\times C_{th}\) 예요.<br>
+        · 4번의 \(\mathrm{e}^{-t/\tau}\)는 문제 1에서 쓴 계산기의 \(\mathrm{e}^{x}\) 키로 계산하세요.<br>
+        · 5번은 \(\Delta T=30\)을 식에 넣고 \(\mathrm{e}^{-t/\tau}\)를 먼저 구한 뒤, 양변에 \(\ln\)을 취해요.`,
+      answer: String.raw`<b>정답 및 풀이</b>
+        <ol>
+          <li><b>열용량</b>
+            \[C_{th}=0.2\times900=\boxed{180\ \mathrm{J/K}}\]</li>
+          <li><b>열시상수</b>
+            \[\tau=2.0\times180=\boxed{360\ \mathrm{s}=6\ \text{분}}\]</li>
+          <li><b>정상 상태</b>
+            \[\Delta T_\infty=20\times2.0=\boxed{40\ \mathrm{K}}\ \Rightarrow\ \text{방열판 }65\ ^\circ\mathrm{C}\]</li>
+          <li><b>t = 300 s</b>
+            \[\Delta T=40\bigl(1-\mathrm{e}^{-300/360}\bigr)=40(1-0.4346)\approx\boxed{22.6\ \mathrm{K}}\ \Rightarrow\ \text{약 }47.6\ ^\circ\mathrm{C}\]</li>
+          <li><b>30 K 도달 시간</b>
+            \[30=40\bigl(1-\mathrm{e}^{-t/\tau}\bigr)\ \Rightarrow\ \mathrm{e}^{-t/\tau}=0.25\]
+            \[t=\tau\ln4=360\times1.3863\approx\boxed{499\ \mathrm{s}\approx8.3\ \text{분}}\]</li>
+        </ol>
+        <p><b>계산기 입력 예</b></p>
+        <ul>
+          <li>문항 1: <code>A × B</code></li>
+          <li>문항 2: <code>C × 180</code></li>
+          <li>문항 4: <code>40 × (1 − e^(−300 ÷ 360))</code></li>
+          <li>문항 5: <code>360 × ln(4)</code></li>
+        </ul>
+        <p><b>해석</b>: 시간이 \(\tau\)만큼 지나면 최종 상승분의 약 63%, \(3\tau\)(18분)면 약 95%까지 올라와요. 정상 상태 온도는 열저항(\(R\))이, 도달 속도는 열용량(\(C_{th}\))이 정합니다. 문제 1에서 본 \(\mathrm{e}^{-x}\)가 실제 열 시스템에서 이렇게 쓰여요.</p>`
+    }
   ];
 
   const carousel = document.getElementById('carousel');
   const calcList = document.getElementById('calcList');
   const calcDetail = document.getElementById('calcDetail');
 
-  PROBLEMS.forEach((p, i) => {
-    const b = document.createElement('button');
-    b.className = 'pcard';
-    b.innerHTML = '<span class="no">문제 ' + (i+1) + '</span><span class="ttl">' + p.title + '</span><span class="sub">' + p.sub + '</span>';
-    b.addEventListener('click', () => openProblem(i));
-    carousel.appendChild(b);
-  });
+  // 유형 목록 (PROBLEMS의 type 필드, 처음 나온 순서)
+  const TYPES = [];
+  PROBLEMS.forEach(p => { if (!TYPES.includes(p.type)) TYPES.push(p.type); });
+  const typeChips = document.getElementById('typeChips');
+  const tocEl = document.getElementById('toc');
+  let currentType = '전체';
+
+  function renderCards(){
+    carousel.innerHTML = '';
+    PROBLEMS.forEach((p, i) => {
+      if (currentType !== '전체' && p.type !== currentType) return;
+      const b = document.createElement('button');
+      b.className = 'pcard';
+      b.innerHTML = '<span class="no">문제 ' + (i+1) + '<span class="tag">' + p.type + '</span></span><span class="ttl">' + p.title + '</span><span class="sub">' + p.sub + '</span>';
+      b.addEventListener('click', () => openProblem(i));
+      carousel.appendChild(b);
+    });
+    carousel.scrollLeft = 0;
+    renderMath(carousel);
+  }
+
+  function renderChips(){
+    typeChips.innerHTML = '';
+    ['전체'].concat(TYPES).forEach(t => {
+      const n = t === '전체' ? PROBLEMS.length : PROBLEMS.filter(p => p.type === t).length;
+      const c = document.createElement('button');
+      c.className = 'tchip' + (t === currentType ? ' active' : '');
+      c.textContent = t + ' ' + n;
+      c.addEventListener('click', () => { currentType = t; renderChips(); renderCards(); });
+      typeChips.appendChild(c);
+    });
+  }
+
+  function renderToc(){
+    tocEl.innerHTML = '';
+    TYPES.forEach(t => {
+      const items = [];
+      PROBLEMS.forEach((p, i) => { if (p.type === t) items.push([p, i]); });
+      const g = document.createElement('div');
+      g.className = 'toc-group';
+      g.innerHTML = '<div class="toc-head">' + t + '<span>' + items.length + '문제</span></div>';
+      items.forEach(([p, i]) => {
+        const r = document.createElement('button');
+        r.className = 'toc-item';
+        r.innerHTML = '<span class="toc-no">' + (i+1) + '</span><span class="toc-ttl">' + p.title + '</span>';
+        r.addEventListener('click', () => openProblem(i));
+        g.appendChild(r);
+      });
+      tocEl.appendChild(g);
+    });
+    renderMath(tocEl);
+  }
+
+  renderChips();
+  renderCards();
+  renderToc();
 
   document.getElementById('carPrev').addEventListener('click', () => carousel.scrollBy({left:-260, behavior:'smooth'}));
   document.getElementById('carNext').addEventListener('click', () => carousel.scrollBy({left:260, behavior:'smooth'}));
@@ -935,7 +1199,7 @@
       throwOnError:false
     });
   }
-  window.addEventListener('load', () => renderMath(carousel));
+  window.addEventListener('load', () => { renderMath(carousel); renderMath(tocEl); });
 
   function openProblem(i){
     const p = PROBLEMS[i];
